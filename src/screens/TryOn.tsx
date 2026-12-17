@@ -192,12 +192,12 @@ function PhotoTryOn({ items }: { items: Item[] }) {
       <div className="stage" style={{ display: 'grid', placeItems: 'center', overflow: 'hidden' }} aria-busy={!!busy}>
         {current ? <LookImage id={current.imageId} alt="KI-Anprobe" /> : photoUrl ? <img src={photoUrl} alt="Dein Foto" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} /> : null}
         {busy && <div className="stage-loading small" aria-live="polite" style={{ padding: 24, textAlign: 'center' }}>{busy}</div>}
-        <div className="stage-label"><span className="row" style={{ gap: 6 }}><Info size={13} />{current ? 'KI-Bild (IDM-VTON/Leffa). Details können vom echten Teil abweichen.' : 'Dein Foto. Wähle unten Teile und tippe auf „Mit KI anprobieren“.'}</span></div>
+        <div className="stage-label"><span className="row" style={{ gap: 6 }}><Info size={13} />{current ? 'KI-Bild. Details können vom echten Teil abweichen.' : 'Dein Foto. Wähle unten Teile und tippe auf „Mit KI anprobieren“.'}</span></div>
       </div>
       {error && <div className="panel flat note" role="alert"><Info size={16} /><span>{error}</span></div>}
       <button className="btn block" disabled={!!busy || supported.length === 0} onClick={run}><Sparkles size={17} />{busy ? 'KI arbeitet …' : supported.length ? `Mit KI anprobieren (${supported.length} ${supported.length === 1 ? 'Teil' : 'Teile'})` : 'Erst unten ein Oberteil, eine Hose oder ein Kleid wählen'}</button>
       {unsupported.length > 0 && <p className="tiny muted">Schuhe, Taschen und Accessoires kann die KI-Anprobe noch nicht – die siehst du im 3D-Avatar.</p>}
-      <p className="tiny muted">Pro Teil ca. 30 Sekunden. Ohne Hugging-Face-Konto reicht das freie Kontingent für ein paar Oberteile am Tag. Hosen, Röcke und Kleider brauchen einen kostenlosen Schlüssel (Profil).</p>
+      <p className="tiny muted">Pro Teil ca. 30 Sekunden. Ohne Hugging-Face-Konto reicht das freie Kontingent für etwa 1–2 Teile am Tag, mit kostenlosem Schlüssel (Profil) für mehr.</p>
       {looks.length > 0 && (
         <div className="stack" style={{ ['--gap' as any]: '8px' }}>
           <p className="h3">Deine KI-Anproben</p>

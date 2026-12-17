@@ -43,7 +43,7 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 - Vite 8, React 19, TypeScript, zustand, idb-keyval. Statische PWA mit Hash-Routing und Service Worker.
 - 3D: three.js, @react-three/fiber und drei. Der Körper wird prozedural erzeugt (LatheGeometry). Kleidung liegt als Schale mit etwas Abstand über dem Körper, Muster kommen als gekachelte Textur aus dem Foto.
 - Erkennung: `@huggingface/transformers` in einem Web Worker mit **Marqo FashionSigLIP** (Apache-2.0). Geladen wird nur das Bildmodell (q4, ca. 61 MB, einmalig, danach aus dem Cache). Die Text-Embeddings der Labels sind vorberechnet (`src/lib/embeds.json`, erzeugt mit `scripts/build-embeds.mjs`).
-- Freistellen: eigenes Flood-Fill-Verfahren (schnell, ohne Download). Optional **BiRefNet lite** (MIT) über WebGPU.
+- Freistellen: eigenes Flood-Fill-Verfahren (schnell, ohne Download). Optional **RMBG-1.4** von BRIA (für private Nutzung frei) auf dem Gerät: mit WebGPU unter 1 s, sonst etwa 9 s. BiRefNet lite brach in transformers.js 3.8.1 ab.
 - Etikett: **ZXing** über `barcode-detector` (MIT) und **Tesseract.js** (Apache-2.0) für Deutsch und Englisch.
 - Proportionen: **MediaPipe Pose Landmarker** (Apache-2.0).
 - KI-Anprobe: `@gradio/client` (Apache-2.0) ruft die Hugging-Face-Spaces `yisol/IDM-VTON` und `franciszzj/Leffa` auf.
@@ -54,7 +54,7 @@ Bewusst **nicht** verwendet:
 
 - Ready Player Me: Der Dienst wurde am 31.01.2026 eingestellt.
 - SMPL: verlangt eine Registrierung und eigene Körperscans, für einen Browser-Avatar zu schwer.
-- RMBG-1.4/2.0 und @imgly/background-removal: das eigene Freistellen plus BiRefNet reichen aus.
+- @imgly/background-removal: doppelt zu RMBG-1.4.
 - Remotion: für Videos gedacht, hier nicht nötig.
 - Blender: käme nur für einen realistischeren Basis-Körper infrage (MPFB, CC0), einmal erzeugt und als GLB eingebunden.
 

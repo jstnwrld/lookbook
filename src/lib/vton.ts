@@ -1,6 +1,6 @@
 // KI-Foto-Anprobe: zieht Kleidungsstücke aus dem Schrank auf ein Foto der Person.
 // Läuft NICHT auf dem Gerät: Person- und Kleidungsfoto gehen an freie Hugging-Face-Spaces
-// (IDM-VTON für Oberteile, Leffa für Hosen, Röcke und Kleider). Nur nach Zustimmung.
+// (IDM-VTON für Oberteile, OOTDiffusion bzw. Leffa für Hosen, Röcke und Kleider). Nur nach Zustimmung.
 import { get, set, del, createStore } from 'idb-keyval'
 import { CAT } from './categories'
 import { db, uid } from './db'
@@ -73,7 +73,8 @@ function explain(e: unknown): VtonError {
   const msg = String((e as any)?.message ?? (e as any)?.title ?? e ?? '')
   if (/quota/i.test(msg)) {
     const t = /in (\d+):(\d+):(\d+)/.exec(msg)
-    const when = t ? ` Wieder frei in ca. ${+t[1] > 0 ? `${+t[1]} Std.` : `${+t[2]} Min.`}` : ''
+    const h = t ? +t[1] : 0, m = t ? +t[2] : 0
+    const when = !t ? '' : h > 0 ? ` Wieder frei in ca. ${h} Std.` : m > 0 ? ` Wieder frei in ca. ${m} Min.` : ' Versuch es in ein paar Minuten noch einmal.'
     return new VtonError(`Das kostenlose Tageskontingent für die KI ist aufgebraucht.${when} Mit einem eigenen kostenlosen Hugging-Face-Schlüssel (Profil → KI-Anprobe) gibt es mehr.`)
   }
   if (/too many|queue|busy|overloaded/i.test(msg)) return new VtonError('Der KI-Dienst ist gerade voll. Probier es in ein paar Minuten noch einmal.')
@@ -106,11 +107,21 @@ async function step(person: Blob, garment: Blob, item: Item, kind: Kind, token?:
     ])
     return fetchResult(r.data)
   }
-  const c = await connect('franciszzj/Leffa', token)
-  const r = await c.predict('/leffa_predict_vt', [
-    handle_file(person), handle_file(garment), false, 30, 2.5, 42, 'dress_code', kind === 'lower' ? 'lower_body' : 'dresses', false,
-  ])
-  return fetchResult(r.data)
+  // Hosen, Röcke, Kleider: zuerst OOTDiffusion (fordert 90 s GPU an, passt ins Kontingent ohne Konto),
+  // bei anderem Fehler als dem Kontingent Leffa (fordert mehr an, braucht meist einen Schlüssel)
+  try {
+    const c = await connect('levihsu/OOTDiffusion', token)
+    const r = await c.predict('/process_dc', [handle_file(person), handle_file(garment), kind === 'lower' ? 'Lower-body' : 'Dress', 1, 20, 2, 42])
+    const g = r.data as any
+    return await fetchResult(g?.[0]?.[0]?.image ?? g?.[0]?.[0] ?? g?.[0])
+  } catch (e) {
+    if (/quota/i.test(String((e as any)?.message ?? e))) throw e
+    const c = await connect('franciszzj/Leffa', token)
+    const r = await c.predict('/leffa_predict_vt', [
+      handle_file(person), handle_file(garment), false, 30, 2.5, 42, 'dress_code', kind === 'lower' ? 'lower_body' : 'dresses', false,
+    ])
+    return fetchResult(r.data)
+  }
 }
 
 /**

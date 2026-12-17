@@ -129,8 +129,8 @@ export default function ProfileScreen() {
 
       <section className="panel flat stack small" style={{ ['--gap' as any]: '8px' }}>
         <p className="h3">So arbeitet Alma</p>
-        <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: schnelles Verfahren ohne KI, optional BiRefNet (MIT) auf Geräten mit WebGPU. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
-        <p>Die 3D-Anprobe ist eine vereinfachte Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation. Die KI-Anprobe auf deinem Foto nutzt IDM-VTON (Oberteile) und Leffa (Hosen, Röcke, Kleider) über Hugging Face – nur mit deiner Zustimmung. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
+        <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: schnelles Verfahren ohne KI, optional KI-Freistellen mit RMBG-1.4 (BRIA), ebenfalls auf dem Gerät. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
+        <p>Die 3D-Anprobe ist eine vereinfachte Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation. Die KI-Anprobe auf deinem Foto nutzt IDM-VTON (Oberteile) und OOTDiffusion bzw. Leffa (Hosen, Röcke, Kleider) über Hugging Face – nur mit deiner Zustimmung. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
       </section>
     </div>
   )
@@ -160,7 +160,7 @@ function KiSetup() {
   return (
     <section id="ki-anprobe" className="stack" style={{ ['--gap' as any]: '14px' }}>
       <h2 className="h2">KI-Anprobe auf deinem Foto</h2>
-      <p className="small muted">Wie die neue Anprobe in der Zara-App: Die KI zieht Teile aus deinem Schrank auf ein Foto von dir. Anders als alles andere in Alma läuft das nicht auf dem Handy. Dein Foto und die Kleidungsfotos gehen zum Berechnen an freie KI-Dienste bei Hugging Face (IDM-VTON, Leffa).</p>
+      <p className="small muted">Wie die neue Anprobe in der Zara-App: Die KI zieht Teile aus deinem Schrank auf ein Foto von dir. Anders als alles andere in Alma läuft das nicht auf dem Handy. Dein Foto und die Kleidungsfotos gehen zum Berechnen an freie KI-Dienste bei Hugging Face (IDM-VTON, OOTDiffusion, Leffa).</p>
       <label className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <input type="checkbox" checked={st.consent} onChange={(e) => save({ ...st, consent: e.target.checked })} style={{ marginTop: 3, width: 18, height: 18 }} />
         <span className="small">Ich bin einverstanden, dass mein Foto und die Kleidungsfotos dafür an Hugging Face geschickt werden.</span>
@@ -180,7 +180,7 @@ function KiSetup() {
         <Field label="Hugging-Face-Schlüssel (freiwillig)">
           <input className="input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} onBlur={() => save({ ...st, token: token.trim() || undefined })} placeholder="hf_…" />
         </Field>
-        <p className="tiny">Ohne Schlüssel gibt es ein kleines freies Kontingent pro Internetanschluss – genug für ein paar Oberteile am Tag. Hosen, Röcke und Kleider brauchen mehr: kostenloses Konto bei huggingface.co → Settings → Access Tokens → „Fine-grained“ und <strong>kein einziges Häkchen</strong> setzen. Der Schlüssel dient nur dazu, dich beim KI-Dienst zu erkennen, und geht bei jeder Anprobe mit an dessen Server. Deshalb ohne Rechte anlegen. Gespeichert wird er nur auf diesem Gerät, nicht in der Sicherung.</p>
+        <p className="tiny">Ohne Schlüssel gibt es ein kleines freies Kontingent pro Internetanschluss, genug für etwa 1–2 Teile am Tag. Für mehr: kostenloses Konto bei huggingface.co → Settings → Access Tokens → „Fine-grained“ und <strong>kein einziges Häkchen</strong> setzen. Der Schlüssel dient nur dazu, dich beim KI-Dienst zu erkennen, und geht bei jeder Anprobe mit an dessen Server. Deshalb ohne Rechte anlegen. Gespeichert wird er nur auf diesem Gerät, nicht in der Sicherung.</p>
       </>}
     </section>
   )

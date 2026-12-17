@@ -9,7 +9,7 @@ import { blankItem, seasonsFor } from '../lib/newItem'
 import { detectCodes, lookupGtin, ocr, parseLabel, validGtin } from '../lib/scan'
 import { useStore } from '../lib/store'
 import type { CategoryId, Item, Pattern, StyleTag } from '../lib/types'
-import { hasWebGPU, onModelProgress, recognize, segmentAI, type Recognition } from '../lib/vision'
+import { onModelProgress, recognize, segmentAI, type Recognition } from '../lib/vision'
 import ItemForm from '../ui/ItemForm'
 import { Field, Progress, Toggle, go, useRoute } from '../ui/kit'
 
@@ -302,7 +302,7 @@ export default function AddItem() {
               <div className="row wrap" style={{ justifyContent: 'center' }}>
                 <div className="seg" role="group" aria-label="Freistellen">
                   <button aria-pressed={cut === 'schnell'} onClick={() => switchCut('schnell')}>Schnell</button>
-                  {hasWebGPU() && <button aria-pressed={cut === 'ki'} onClick={() => switchCut('ki')}><Wand2 size={13} style={{ verticalAlign: -2 }} /> KI genau</button>}
+                  {<button aria-pressed={cut === 'ki'} onClick={() => switchCut('ki')}><Wand2 size={13} style={{ verticalAlign: -2 }} /> KI genau</button>}
                   <button aria-pressed={cut === 'original'} onClick={() => switchCut('original')}>Original</button>
                 </div>
               </div>

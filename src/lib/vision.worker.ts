@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 // Läuft im Hintergrund-Thread: Mode-Erkennung (Marqo FashionSigLIP, Apache-2.0)
-// und optional KI-Freistellen (BiRefNet_lite, MIT). Alles lokal im Browser.
+// und optional KI-Freistellen (RMBG-1.4 von BRIA, für private Nutzung frei). Alles lokal im Browser.
 import { env, AutoProcessor, SiglipVisionModel, RawImage, pipeline } from '@huggingface/transformers'
 import embeds from './embeds.json'
 
@@ -8,7 +8,8 @@ env.allowLocalModels = false
 env.useBrowserCache = true
 
 const SIGLIP = 'Marqo/marqo-fashionSigLIP'
-const BIREFNET = 'onnx-community/BiRefNet_lite-ONNX'
+// BiRefNet_lite brach am 18.12.2026 in transformers.js 3.8.1 auf WebGPU und WASM ab, RMBG-1.4 läuft auf beiden
+const RMBG = 'briaai/RMBG-1.4'
 
 let proc: any = null
 let vision: any = null
@@ -56,8 +57,8 @@ self.onmessage = async (ev: MessageEvent) => {
     } else if (kind === 'segment') {
       if (!seg) {
         const gpu = !!(self.navigator as any).gpu
-        seg = await pipeline('image-segmentation', BIREFNET, {
-          device: gpu ? 'webgpu' : 'wasm', dtype: gpu ? 'fp16' : 'fp32',
+        seg = await pipeline('image-segmentation', RMBG, {
+          device: gpu ? 'webgpu' : 'wasm', dtype: gpu ? 'fp32' : 'q8',
           progress_callback: progress('KI-Freistellen'),
         } as any)
       }
