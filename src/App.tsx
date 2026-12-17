@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarDays, Compass, Home, Shirt, Sparkles, User, PersonStanding } from 'lucide-react'
 import { useStore } from './lib/store'
 import { askPersist } from './lib/db'
@@ -27,9 +27,23 @@ const MORE = [
 export default function App() {
   const { loaded, load, toast } = useStore()
   const { parts } = useRoute()
-  useEffect(() => { load(); askPersist() }, [load])
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    // Hängt der Speicher (z. B. privates Surfen, voller Speicher), nicht ewig auf dem Startbild stehen bleiben
+    const t = setTimeout(() => setStuck(true), 10000)
+    load().then(() => clearTimeout(t), () => { clearTimeout(t); setStuck(true) })
+    askPersist()
+    return () => clearTimeout(t)
+  }, [load])
   const root = '/' + (parts[0] ?? 'start')
-  if (!loaded) return <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}><span className="brand">Alma</span></div>
+  if (!loaded) return (
+    <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: 24, textAlign: 'center' }}>
+      <div>
+        <span className="brand">Alma</span>
+        {stuck && <p className="small muted" style={{ marginTop: 16, maxWidth: 300 }}>Alma kommt nicht an ihren Speicher. Bitte alle Alma-Tabs schließen und neu öffnen. Im privaten Surfmodus funktioniert Alma nicht.</p>}
+      </div>
+    </div>
+  )
   let screen
   switch (parts[0]) {
     case 'schrank': screen = <Closet id={parts[1]} />; break
