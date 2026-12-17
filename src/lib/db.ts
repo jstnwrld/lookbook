@@ -1,7 +1,8 @@
 import { createStore, get, set, del, entries, clear } from 'idb-keyval'
 import type { Avatar, CalendarEntry, Item, Outfit, Profile, Taste } from './types'
 
-// Alles liegt nur auf dem Gerät (IndexedDB). Nichts wird an einen Server geschickt.
+// Alles liegt nur auf dem Gerät (IndexedDB). Ausnahme: die KI-Foto-Anprobe (lib/vton.ts) schickt
+// nach Zustimmung Personen- und Kleidungsfoto an Hugging Face.
 const items = createStore('alma-items', 'items')
 const images = createStore('alma-images', 'images')
 const outfits = createStore('alma-outfits', 'outfits')

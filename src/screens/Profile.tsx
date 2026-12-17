@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, Info, Loader2, LocateFixed, ScanFace, Trash2, Upload } from 'lucide-react'
 import { STYLES } from '../lib/categories'
 import { FAMILY_LABEL, type ColorFamily } from '../lib/color'
 import { db, exportAll, importAll } from '../lib/db'
 import { loadBitmap } from '../lib/image'
 import { estimateBody } from '../lib/pose'
-import { defaultAvatar, isoDate, useStore } from '../lib/store'
+import { defaultAvatar, forgetImage, isoDate, useImage, useStore } from '../lib/store'
+import { PERSON_IMAGE, vtonDb, type VtonSettings } from '../lib/vton'
 import type { Avatar, BodyShape, StyleTag } from '../lib/types'
 import { geocode } from '../lib/weather'
 import { Chip, Field } from '../ui/kit'
@@ -96,6 +97,8 @@ export default function ProfileScreen() {
         </div>
       </section>
 
+      <KiSetup />
+
       <section className="stack" style={{ ['--gap' as any]: '16px' }}>
         <h2 className="h2">Dein Stil</h2>
         <div className="field"><span>Lieblingsfarben</span><div className="chips wrap">{FAMS.map((f) => <Chip key={f} on={profile.favoriteColors.includes(f)} onClick={() => setProfile({ ...profile, favoriteColors: toggle(profile.favoriteColors, f) })}>{FAMILY_LABEL[f]}</Chip>)}</div></div>
@@ -113,22 +116,72 @@ export default function ProfileScreen() {
 
       <section className="stack" style={{ ['--gap' as any]: '12px' }}>
         <h2 className="h2">Deine Daten</h2>
-        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} Teile). {persisted === false && 'Tipp: Füge Alma zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
+        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} Teile). Ausnahme: Bei der KI-Anprobe gehen dein Foto und die Kleidungsfotos zum Berechnen an Hugging Face. {persisted === false && 'Tipp: Füge Alma zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
         <div className="row wrap">
           <button className="btn ghost" onClick={async () => { const b = await exportAll(); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = `alma-sicherung-${isoDate()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000) }}><Download size={17} />Sicherung speichern</button>
           <input ref={restore} type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { await importAll(f); await load(); say('Sicherung eingespielt') } catch (er: any) { say(er.message) } e.target.value = '' }} />
           <button className="btn ghost" onClick={() => restore.current?.click()}><Upload size={17} />Sicherung laden</button>
         </div>
         {wipe
-          ? <button className="btn danger" onClick={async () => { await db.wipe(); localStorage.removeItem('alma-wearing'); await load(); setWipe(false); say('Alles gelöscht') }}><Trash2 size={17} />Wirklich alles löschen</button>
+          ? <button className="btn danger" onClick={async () => { await db.wipe(); await vtonDb.wipe(); localStorage.removeItem('alma-wearing'); await load(); setWipe(false); say('Alles gelöscht') }}><Trash2 size={17} />Wirklich alles löschen</button>
           : <button className="link" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setWipe(true)}>Alle Daten löschen …</button>}
       </section>
 
       <section className="panel flat stack small" style={{ ['--gap' as any]: '8px' }}>
         <p className="h3">So arbeitet Alma</p>
         <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: schnelles Verfahren ohne KI, optional BiRefNet (MIT) auf Geräten mit WebGPU. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
-        <p>Die Anprobe ist eine vereinfachte 3D-Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation und kein KI-Foto. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
+        <p>Die 3D-Anprobe ist eine vereinfachte Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation. Die KI-Anprobe auf deinem Foto nutzt IDM-VTON (Oberteile) und Leffa (Hosen, Röcke, Kleider) über Hugging Face – nur mit deiner Zustimmung. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
       </section>
     </div>
+  )
+}
+
+function KiSetup() {
+  const { say } = useStore()
+  const [st, setSt] = useState<VtonSettings | null>(null)
+  const [token, setToken] = useState('')
+  const [hasPhoto, setHasPhoto] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
+  const url = useImage(hasPhoto ? PERSON_IMAGE : undefined)
+  useEffect(() => { (async () => { const s = await vtonDb.getSettings(); setSt(s); setToken(s.token ?? ''); setHasPhoto(!!(await db.getImage(PERSON_IMAGE))) })() }, [])
+  useEffect(() => { if (st && location.hash.includes('ki=1')) setTimeout(() => document.getElementById('ki-anprobe')?.scrollIntoView({ block: 'start' }), 60) }, [st])
+  if (!st) return null
+  const save = async (n: VtonSettings) => { setSt(n); await vtonDb.putSettings(n) }
+  async function setPhoto(f?: File | null) {
+    if (!f) return
+    const bmp = await createImageBitmap(f)
+    const sc = Math.min(1, 1400 / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc)
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height); bmp.close()
+    const b = await new Promise<Blob>((r) => c.toBlob((x) => r(x!), 'image/jpeg', 0.9))
+    await db.putImage(PERSON_IMAGE, b); forgetImage(PERSON_IMAGE); setHasPhoto(false); setTimeout(() => setHasPhoto(true), 0)
+    say('Foto für die KI-Anprobe gespeichert')
+  }
+  return (
+    <section id="ki-anprobe" className="stack" style={{ ['--gap' as any]: '14px' }}>
+      <h2 className="h2">KI-Anprobe auf deinem Foto</h2>
+      <p className="small muted">Wie die neue Anprobe in der Zara-App: Die KI zieht Teile aus deinem Schrank auf ein Foto von dir. Anders als alles andere in Alma läuft das nicht auf dem Handy. Dein Foto und die Kleidungsfotos gehen zum Berechnen an freie KI-Dienste bei Hugging Face (IDM-VTON, Leffa).</p>
+      <label className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
+        <input type="checkbox" checked={st.consent} onChange={(e) => save({ ...st, consent: e.target.checked })} style={{ marginTop: 3, width: 18, height: 18 }} />
+        <span className="small">Ich bin einverstanden, dass mein Foto und die Kleidungsfotos dafür an Hugging Face geschickt werden.</span>
+      </label>
+      {st.consent && <>
+        <div className="row" style={{ alignItems: 'center', gap: 14 }}>
+          <div style={{ width: 84, aspectRatio: '3/4', borderRadius: 10, overflow: 'hidden', background: 'var(--paper-2)', flex: 'none', display: 'grid', placeItems: 'center' }}>
+            {url ? <img src={url} alt="Dein Foto für die KI-Anprobe" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <ScanFace size={22} />}
+          </div>
+          <div className="stack" style={{ ['--gap' as any]: '6px' }}>
+            <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { setPhoto(e.target.files?.[0]); e.target.value = '' }} />
+            <button className="btn ghost small" onClick={() => file.current?.click()}><Upload size={16} />{hasPhoto ? 'Anderes Foto' : 'Ganzkörperfoto wählen'}</button>
+            {hasPhoto && <button className="link" style={{ justifySelf: 'start' }} onClick={async () => { await db.delImage(PERSON_IMAGE); forgetImage(PERSON_IMAGE); setHasPhoto(false) }}>Foto löschen</button>}
+          </div>
+        </div>
+        <p className="tiny">Am besten: von vorne, ganzer Körper, Arme locker neben dem Körper, schlichte Kleidung, ruhiger Hintergrund.</p>
+        <Field label="Hugging-Face-Schlüssel (freiwillig)">
+          <input className="input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} onBlur={() => save({ ...st, token: token.trim() || undefined })} placeholder="hf_…" />
+        </Field>
+        <p className="tiny">Ohne Schlüssel gibt es ein kleines freies Kontingent pro Internetanschluss – genug für ein paar Oberteile am Tag. Hosen, Röcke und Kleider brauchen mehr: kostenloses Konto bei huggingface.co → Settings → Access Tokens → neuer Schlüssel mit „Read“. Der Schlüssel bleibt nur auf diesem Gerät und kommt nicht in die Sicherung.</p>
+      </>}
+    </section>
   )
 }

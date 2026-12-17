@@ -71,6 +71,8 @@ export const useStore = create<State>((set, get) => ({
 }))
 
 const urls = new Map<string, string>()
+/** Zwischengespeicherte Bild-URL verwerfen, wenn das Bild unter derselben ID ersetzt wurde */
+export function forgetImage(id: string) { const u = urls.get(id); if (u) URL.revokeObjectURL(u); urls.delete(id) }
 export async function imageUrl(id?: string) {
   if (!id) return undefined
   if (urls.has(id)) return urls.get(id)

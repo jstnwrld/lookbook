@@ -282,3 +282,4 @@ p { margin: 0; }
 .save-bar .btn { flex: 1; }
 @media (min-width: 900px) { .save-bar { bottom: 16px; } }
 .stage-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+#ki-anprobe { scroll-margin-top: 20px; }
