@@ -29,7 +29,7 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 - **Die 3D-Anprobe ist eine vereinfachte Darstellung.** Sie zeigt Kategorie, Farbe, Muster und Schnitt, simuliert aber keinen Stoff.
 - **Die KI-Anprobe auf dem Foto läuft nicht auf dem Gerät.** Personen- und Kleidungsfoto gehen an Hugging Face (IDM-VTON, Leffa). Deshalb gibt es sie nur nach ausdrücklicher Zustimmung im Profil.
   - Ohne Konto gibt Hugging Face pro Internetanschluss ein kleines GPU-Tageskontingent (laut Doku etwa 2 Minuten). Das reicht für ein paar Oberteile.
-  - Leffa (Hosen, Röcke, Kleider) fordert pro Aufruf 180 Sekunden an und braucht deshalb einen eigenen kostenlosen Hugging-Face-Schlüssel (etwa 5 Minuten am Tag). Der Schlüssel wird nur auf dem Gerät gespeichert und nicht in die Sicherung geschrieben.
+  - Leffa (Hosen, Röcke, Kleider) fordert pro Aufruf 180 Sekunden an und braucht deshalb einen eigenen kostenlosen Hugging-Face-Schlüssel (etwa 5 Minuten am Tag). Der Schlüssel wird nur auf dem Gerät gespeichert und nicht in die Sicherung geschrieben. Er geht aber bei jedem Aufruf an den Space und ist für dessen Betreiber technisch sichtbar. Die App empfiehlt deshalb einen „Fine-grained“-Schlüssel ohne jede Berechtigung. Die beiden Spaces sind fest eingetragen und stammen von den Autoren der Modelle (`yisol`, `franciszzj`).
   - Schuhe, Taschen und Accessoires kann die KI-Anprobe nicht.
   - Es entsteht ein Bild von vorne. Eine 360°-Ansicht oder eine laufende Figur gibt es nicht.
   - IDM-VTON ist unter CC BY-NC-SA lizenziert. Das passt, solange Alma privat genutzt wird. Leffa steht unter MIT.

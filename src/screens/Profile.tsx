@@ -180,7 +180,7 @@ function KiSetup() {
         <Field label="Hugging-Face-Schlüssel (freiwillig)">
           <input className="input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} onBlur={() => save({ ...st, token: token.trim() || undefined })} placeholder="hf_…" />
         </Field>
-        <p className="tiny">Ohne Schlüssel gibt es ein kleines freies Kontingent pro Internetanschluss – genug für ein paar Oberteile am Tag. Hosen, Röcke und Kleider brauchen mehr: kostenloses Konto bei huggingface.co → Settings → Access Tokens → neuer Schlüssel mit „Read“. Der Schlüssel bleibt nur auf diesem Gerät und kommt nicht in die Sicherung.</p>
+        <p className="tiny">Ohne Schlüssel gibt es ein kleines freies Kontingent pro Internetanschluss – genug für ein paar Oberteile am Tag. Hosen, Röcke und Kleider brauchen mehr: kostenloses Konto bei huggingface.co → Settings → Access Tokens → „Fine-grained“ und <strong>kein einziges Häkchen</strong> setzen. Der Schlüssel dient nur dazu, dich beim KI-Dienst zu erkennen, und geht bei jeder Anprobe mit an dessen Server. Deshalb ohne Rechte anlegen. Gespeichert wird er nur auf diesem Gerät, nicht in der Sicherung.</p>
       </>}
     </section>
   )
