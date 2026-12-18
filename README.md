@@ -19,7 +19,7 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 | Schrank | Teile per Foto oder aus der Galerie hinzufügen. Den Hintergrund entfernen (schnell oder „KI genau“). Kategorie, Muster, Stil und Material werden auf dem Gerät erkannt, die Farben kommen aus dem Bild. Etikett-Scan: Barcode/QR (EAN) und Texterkennung für Material-Anteil, Größe und Pflege. Außerdem Shop-Link, Screenshot oder Eingabe von Hand. Filter nach Farbe, Saison, Stil und Marke, Sortierung, Favoriten, „Passt gut dazu“, Kosten pro Tragen |
 | Avatar | Der Körper entsteht aus Profilkurven: Größe, Schultern, Brust, Taille, Hüfte, Beinlänge, Statur, fünf Körperformen, Haut, Frisur, Haar- und Augenfarbe. Die Proportionen lassen sich optional aus einem Ganzkörperfoto schätzen (MediaPipe Pose, auf dem Gerät) |
 | Anprobe 3D | Teile nach Kategorie anziehen, Ansicht von vorne, seitlich oder hinten, drehen, als PNG speichern, Outfit merken, „Heute tragen“ |
-| Anprobe Foto (KI) | Wie Zaras neue Try-On-Funktion: Die KI zieht die gewählten Teile auf ein Ganzkörperfoto der Person. Oberteile und Jacken laufen über IDM-VTON, Hosen, Röcke und Kleider über Leffa (beides freie Hugging-Face-Spaces). Mehrere Teile werden nacheinander angezogen. Ergebnisse landen im Verlauf und lassen sich speichern oder löschen |
+| Anprobe Foto (KI) | Wie Zaras neue Try-On-Funktion: Die KI zieht die gewählten Teile auf ein Ganzkörperfoto der Person. Oberteile und Jacken laufen über IDM-VTON, Hosen, Röcke und Kleider über OOTDiffusion, ersatzweise Leffa (alles freie Hugging-Face-Spaces). Mehrere Teile werden nacheinander angezogen. Ergebnisse landen im Verlauf und lassen sich speichern oder löschen |
 | Stylist | Anlass oder Stil, Wetter für heute oder morgen, gewünschte Wirkung als Text. Befehle wie „Tausche nur die Schuhe“, „eleganter“, „wärmer“ oder „mit Rot“. Lernt aus ♥ und ✕ |
 | Entdecken | Produktlink übernehmen. Für Shops, die Abrufe von außen sperren (z. B. Zara), gibt es das Lesezeichen „Zu Alma“. Wunschteile lassen sich mit dem eigenen Schrank kombinieren |
 | Kalender | Woche planen (mit Wetter, ohne Wiederholungen, wenn genug Teile da sind), Tage ansehen, als getragen markieren, Verlauf |
@@ -27,12 +27,12 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 ## Ehrliche Grenzen
 
 - **Die 3D-Anprobe ist eine vereinfachte Darstellung.** Sie zeigt Kategorie, Farbe, Muster und Schnitt, simuliert aber keinen Stoff.
-- **Die KI-Anprobe auf dem Foto läuft nicht auf dem Gerät.** Personen- und Kleidungsfoto gehen an Hugging Face (IDM-VTON, Leffa). Deshalb gibt es sie nur nach ausdrücklicher Zustimmung im Profil.
+- **Die KI-Anprobe auf dem Foto läuft nicht auf dem Gerät.** Personen- und Kleidungsfoto gehen an Hugging Face (IDM-VTON, OOTDiffusion, Leffa). Deshalb gibt es sie nur nach ausdrücklicher Zustimmung im Profil.
   - Ohne Konto gibt Hugging Face pro Internetanschluss ein kleines GPU-Tageskontingent (laut Doku etwa 2 Minuten). Das reicht für ein paar Oberteile.
-  - Leffa (Hosen, Röcke, Kleider) fordert pro Aufruf 180 Sekunden an und braucht deshalb einen eigenen kostenlosen Hugging-Face-Schlüssel (etwa 5 Minuten am Tag). Der Schlüssel wird nur auf dem Gerät gespeichert und nicht in die Sicherung geschrieben. Er geht aber bei jedem Aufruf an den Space und ist für dessen Betreiber technisch sichtbar. Die App empfiehlt deshalb einen „Fine-grained“-Schlüssel ohne jede Berechtigung. Die beiden Spaces sind fest eingetragen und stammen von den Autoren der Modelle (`yisol`, `franciszzj`).
+  - Ein Teil verbraucht 60–90 Sekunden GPU-Zeit (IDM-VTON, OOTDiffusion). Leffa, der Ersatz für Hosen und Kleider, fordert 180 Sekunden an und klappt meist nur mit Schlüssel. Ein eigener kostenloser Hugging-Face-Schlüssel hebt das Kontingent an (etwa 5 Minuten am Tag). Der Schlüssel wird nur auf dem Gerät gespeichert und nicht in die Sicherung geschrieben. Er geht aber bei jedem Aufruf an den Space und ist für dessen Betreiber technisch sichtbar. Die App empfiehlt deshalb einen „Fine-grained“-Schlüssel ohne jede Berechtigung. Die drei Spaces sind fest eingetragen und stammen von den Autoren der Modelle (`yisol`, `levihsu`, `franciszzj`). Hosen und Kleider sind bis jetzt nicht mit einem echten Ergebnis getestet, weil das Kontingent beim Test aufgebraucht war.
   - Schuhe, Taschen und Accessoires kann die KI-Anprobe nicht.
   - Es entsteht ein Bild von vorne. Eine 360°-Ansicht oder eine laufende Figur gibt es nicht.
-  - IDM-VTON ist unter CC BY-NC-SA lizenziert. Das passt, solange Alma privat genutzt wird. Leffa steht unter MIT.
+  - IDM-VTON und OOTDiffusion sind unter CC BY-NC-SA lizenziert, RMBG-1.4 nur für nicht-kommerzielle Nutzung. Das passt, solange Alma privat genutzt wird. Leffa steht unter MIT.
 - **Shops:** Zara, Zalando und H&M sperren Abrufe von fremden Servern. Dafür gibt es das Lesezeichen „Zu Alma“: Es liest die Produktdaten im eigenen Browser und kopiert sie. In Alma fügt man sie unter „Entdecken“ mit „Einfügen“ ein. Das ist nötig, weil iOS die Daten von Safari und der Home-Bildschirm-App getrennt speichert. Ein Screenshot geht auch.
 - **Barcodes:** Für Kleidung gibt es kaum offene EAN-Datenbanken, Open Products Facts findet selten etwas. Material, Größe und Pflege kommen deshalb aus der Texterkennung des Etiketts.
 - **Daten pro Gerät:** Es gibt keine Synchronisation. Bei einem Gerätewechsel die Sicherung speichern und auf dem neuen Gerät laden. Das Foto für die KI-Anprobe und die KI-Bilder sind nicht in der Sicherung enthalten.
@@ -46,7 +46,7 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 - Freistellen: eigenes Flood-Fill-Verfahren (schnell, ohne Download). Optional **RMBG-1.4** von BRIA (für private Nutzung frei) auf dem Gerät: mit WebGPU unter 1 s, sonst etwa 9 s. BiRefNet lite brach in transformers.js 3.8.1 ab.
 - Etikett: **ZXing** über `barcode-detector` (MIT) und **Tesseract.js** (Apache-2.0) für Deutsch und Englisch.
 - Proportionen: **MediaPipe Pose Landmarker** (Apache-2.0).
-- KI-Anprobe: `@gradio/client` (Apache-2.0) ruft die Hugging-Face-Spaces `yisol/IDM-VTON` und `franciszzj/Leffa` auf.
+- KI-Anprobe: `@gradio/client` (Apache-2.0) ruft die Hugging-Face-Spaces `yisol/IDM-VTON`, `levihsu/OOTDiffusion` und `franciszzj/Leffa` auf.
 - Wetter: **Open-Meteo** (frei, ohne Schlüssel).
 - Link-Import: Microlink und Jina Reader, übertragen wird nur die Produkt-URL. Bilder laufen über images.weserv.nl, wenn der Shop kein CORS erlaubt.
 
@@ -73,7 +73,7 @@ Untersucht wurden die öffentliche Website zara.com/de und der dort ausgeliefert
 | „Vervollständige den Look“ | ja, aus dem Zara-Sortiment | Stylist mit dem eigenen Schrank, Wunschteile kombinierbar |
 | Größenberatung | „What's my size“ (Fit Analytics) | Größe aus Etikett oder Shop-Variante, keine Maßempfehlung |
 | 3D-Ansicht | Schuhe und Taschen als 3D-Scan (Babylon.js, GLB/Splats), AR | eigener 3D-Avatar mit allen Teilen aus dem Schrank, drehbar |
-| Anprobe Kleidung | KI-Avatar aus Fotos, nur Zara-Teile, in der App | KI-Anprobe auf dem eigenen Foto mit Teilen aus dem eigenen Schrank (IDM-VTON, Leffa) |
+| Anprobe Kleidung | KI-Avatar aus Fotos, nur Zara-Teile, in der App | KI-Anprobe auf dem eigenen Foto mit Teilen aus dem eigenen Schrank (IDM-VTON, OOTDiffusion, Leffa) |
 | Anprobe Schuhe/Taschen | Kamera-AR (WEARFITS) | nicht vorhanden |
 | Eigener Kleiderschrank | nein | ja, mit Kalender und Tragestatistik |
 
@@ -102,4 +102,4 @@ Fotos werden auf dem Gerät verarbeitet. Gespeichert wird das freigestellte Bild
 - Barcode-Nummern an Open Products Facts
 - der Ort (gerundet) an Open-Meteo
 - der einmalige Download der Modelle und Sprachdaten von öffentlichen CDNs (Hugging Face, jsDelivr, Google Storage)
-- bei der KI-Anprobe, und nur nach Zustimmung: das Ganzkörperfoto und die Fotos der gewählten Teile an Hugging Face (IDM-VTON, Leffa)
+- bei der KI-Anprobe, und nur nach Zustimmung: das Ganzkörperfoto und die Fotos der gewählten Teile an Hugging Face (IDM-VTON, OOTDiffusion, Leffa)

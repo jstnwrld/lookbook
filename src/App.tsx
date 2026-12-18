@@ -40,7 +40,7 @@ export default function App() {
     <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: 24, textAlign: 'center' }}>
       <div>
         <span className="brand">Alma</span>
-        {stuck && <p className="small muted" style={{ marginTop: 16, maxWidth: 300 }}>Alma kommt nicht an ihren Speicher. Bitte alle Alma-Tabs schließen und neu öffnen. Im privaten Surfmodus funktioniert Alma nicht.</p>}
+        {stuck && <p className="small muted" style={{ marginTop: 16, maxWidth: 300 }}>Alma kommt nicht an ihren Speicher. Bitte alle Alma-Tabs schließen und neu öffnen. Hilft das nicht, Safari einmal ganz beenden.</p>}
       </div>
     </div>
   )
