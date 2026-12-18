@@ -55,7 +55,7 @@ export default function AddItem() {
   useEffect(() => { if (query.get('url')) onLink() // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Daten aus dem „Zu Alma“-Lesezeichen (läuft auf der Shop-Seite im eigenen Browser)
+  // Daten aus dem „Zu Lookbook“-Lesezeichen (läuft auf der Shop-Seite im eigenen Browser)
   useEffect(() => {
     const raw = query.get('import')
     if (!raw) return
@@ -82,7 +82,7 @@ export default function AddItem() {
       if (share > 0.08 && share < 0.97) out = c
       else { how = 'original'; say('Hintergrund war zu unruhig – Originalbild behalten.') }
     } else if (how === 'ki') {
-      setBusy('Hintergrund wird entfernt (beim ersten Mal lädt Alma einmalig ca. 90 MB) …')
+      setBusy('Hintergrund wird entfernt (beim ersten Mal lädt Lookbook einmalig ca. 90 MB) …')
       const small = await canvasBlob(toCanvas(bmp, 1024), 'image/jpeg', 0.9)
       const m = await segmentAI(small)
       const masked = applyMask(toCanvas(bmp, 1024), m.data, m.width, m.height, m.channels)
@@ -303,7 +303,7 @@ export default function AddItem() {
             <input className="input" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.zara.com/de/de/…" onKeyDown={(e) => e.key === 'Enter' && onLink()} />
           </Field>
           <button className="btn" disabled={!url.trim()} onClick={onLink}>Produkt übernehmen</button>
-          <p className="note"><Info size={15} />Große Shops wie Zara, Zalando und H&M sperren automatische Abrufe. Dort klappt es mit dem Lesezeichen „Zu Alma“ (unter Entdecken einrichten) oder per Screenshot.</p>
+          <p className="note"><Info size={15} />Große Shops wie Zara, Zalando und H&M sperren automatische Abrufe. Dort klappt es mit dem Lesezeichen „Zu Lookbook“ (unter Entdecken einrichten) oder per Screenshot.</p>
           <button className="btn ghost" onClick={() => galRef.current?.click()}><Images size={18} />Screenshot hochladen</button>
         </div>
       )}

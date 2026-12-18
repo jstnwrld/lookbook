@@ -75,7 +75,7 @@ export async function importProduct(url: string): Promise<ImportedProduct> {
     } catch { /* nächster Weg */ }
   }
   if (!merged.name && !merged.image) {
-    throw new Error(`${base.shop} lässt sich nicht automatisch auslesen (der Shop sperrt automatische Abrufe). Nutze auf der Produktseite das Lesezeichen „Zu Alma“ (Anleitung unter Entdecken) oder lade einen Screenshot vom Produkt hoch.`)
+    throw new Error(`${base.shop} lässt sich nicht automatisch auslesen (der Shop sperrt automatische Abrufe). Nutze auf der Produktseite das Lesezeichen „Zu Lookbook“ (Anleitung unter Entdecken) oder lade einen Screenshot vom Produkt hoch.`)
   }
   if (merged.name) merged.name = merged.name.replace(/\s*[|–-]\s*(ZARA|H&M|Zalando|ASOS|Nike|About You|Mango).*$/i, '').trim()
   return { ...base, ...merged, source: merged.source ?? '' }

@@ -6,9 +6,9 @@ import type { Item, Slot } from '../lib/types'
 
 /* ---------- Router (Hash, funktioniert auf GitHub Pages) ---------- */
 export function useRoute() {
-  const [h, setH] = useState(() => location.hash.slice(1) || '/start')
+  const [h, setH] = useState(() => location.hash.slice(1) || '/looks')
   useEffect(() => {
-    const on = () => { setH(location.hash.slice(1) || '/start'); window.scrollTo({ top: 0 }) }
+    const on = () => { setH(location.hash.slice(1) || '/looks'); window.scrollTo({ top: 0 }) }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])

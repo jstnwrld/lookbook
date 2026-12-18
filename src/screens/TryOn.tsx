@@ -25,7 +25,7 @@ export function Stage({ items, compact }: { items: Item[]; compact?: boolean }) 
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const save = () => {
     const c = canvas.current; if (!c) return
-    void saveFile(canvasBlob(c), `alma-outfit-${isoDate()}.png`)
+    void saveFile(canvasBlob(c), `lookbook-outfit-${isoDate()}.png`)
   }
   return (
     <div className="stage" style={compact ? { height: 420 } : undefined}>
@@ -173,7 +173,7 @@ function PhotoTryOn({ items }: { items: Item[] }) {
   }
   async function download(l: Look) {
     const b = await db.getImage(l.imageId); if (!b) return
-    await saveFile(b, `alma-ki-anprobe-${l.createdAt.slice(0, 10)}.${b.type.includes('jpeg') ? 'jpg' : 'png'}`)
+    await saveFile(b, `lookbook-ki-anprobe-${l.createdAt.slice(0, 10)}.${b.type.includes('jpeg') ? 'jpg' : 'png'}`)
   }
 
   if (!ready) return <div className="stage" />
@@ -181,7 +181,7 @@ function PhotoTryOn({ items }: { items: Item[] }) {
     return (
       <div className="panel stack">
         <div className="row"><Sparkles size={19} /><p className="h3">Kleidung auf deinem eigenen Foto</p></div>
-        <p className="small muted">Die KI zieht deine Teile aus dem Schrank auf ein Ganzkörperfoto von dir, ähnlich wie die neue Anprobe in der Zara-App. Dafür werden dein Foto und die Kleidungsfotos an einen freien KI-Dienst (Hugging Face) geschickt. Deshalb fragt Alma vorher.</p>
+        <p className="small muted">Die KI zieht deine Teile aus dem Schrank auf ein Ganzkörperfoto von dir, ähnlich wie die neue Anprobe in der Zara-App. Dafür werden dein Foto und die Kleidungsfotos an einen freien KI-Dienst (Hugging Face) geschickt. Deshalb fragt Lookbook vorher.</p>
         <button className="btn" onClick={() => go('/profil?ki=1')}>Im Profil einrichten</button>
       </div>
     )

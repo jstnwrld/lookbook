@@ -1,6 +1,6 @@
 // Offline-Cache: App-Dateien zuerst aus dem Cache, Startseite immer frisch versuchen.
 // KI-Modelle cached transformers.js selbst (Cache Storage "transformers-cache").
-const CACHE = 'alma-v1'
+const CACHE = 'alma-v2'
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('alma-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))

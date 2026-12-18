@@ -44,7 +44,7 @@ export default function HomeScreen() {
 
         {items.length === 0 ? (
           <div className="panel stack" style={{ ['--gap' as any]: '16px' }}>
-            <p className="h2">Willkommen bei Alma</p>
+            <p className="h2">Willkommen bei Lookbook</p>
             <p className="muted small">Dein Kleiderschrank, dein Avatar und ein Stylist, der nur mit deinen eigenen Teilen arbeitet. In drei Schritten startklar:</p>
             <ol className="stack small" style={{ margin: 0, paddingLeft: 20, ['--gap' as any]: '8px' }}>
               <li><button className="link" onClick={() => go('/profil')}>Avatar und Ort einstellen</button>{avatar !== undefined && profile.city ? ' ✓' : ''}</li>

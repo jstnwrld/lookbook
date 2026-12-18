@@ -8,6 +8,9 @@ const images = createStore('alma-images', 'images')
 const outfits = createStore('alma-outfits', 'outfits')
 const calendar = createStore('alma-calendar', 'calendar')
 const meta = createStore('alma-meta', 'meta')
+const vton = createStore('alma-vton', 'vton')  // Looks-Liste (siehe vton.ts)
+// Bilder außerhalb der Teile: Abbild und seine zwei Ausgangsfotos (siehe looks.ts)
+const EXTRA_IMAGES = ['abbild', 'abbild-gesicht', 'abbild-koerper', 'vton-person']
 
 export const uid = () =>
   (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36))
@@ -48,8 +51,13 @@ export async function exportAll(): Promise<Blob> {
     const b = await db.getImage(id)
     if (b) imgs[id] = await blobToDataUrl(b)
   }
+  const looks = (await get<{ imageId: string }[]>('looks', vton)) ?? []
+  for (const id of [...EXTRA_IMAGES, ...looks.map((l) => l.imageId)]) {
+    const b = await db.getImage(id)
+    if (b) imgs[id] = await blobToDataUrl(b)
+  }
   const data = {
-    app: 'alma', version: 1, exportedAt: new Date().toISOString(),
+    app: 'alma', name: 'Lookbook', version: 2, looks, exportedAt: new Date().toISOString(),
     items: its, images: imgs, outfits: await db.allOutfits(), calendar: await db.allCalendar(),
     profile: await db.getProfile(), avatar: await db.getAvatar(), taste: await db.getTaste(),
   }
@@ -58,7 +66,7 @@ export async function exportAll(): Promise<Blob> {
 
 export async function importAll(file: File) {
   const data = JSON.parse(await file.text())
-  if (data.app !== 'alma') throw new Error('Das ist keine ALMA-Sicherung.')
+  if (data.app !== 'alma') throw new Error('Das ist keine Lookbook-Sicherung.')
   for (const [id, url] of Object.entries<string>(data.images ?? {})) await db.putImage(id, await (await fetch(url)).blob())
   for (const i of data.items ?? []) await db.putItem(i)
   for (const o of data.outfits ?? []) await db.putOutfit(o)
@@ -66,6 +74,10 @@ export async function importAll(file: File) {
   if (data.profile) await db.putProfile(data.profile)
   if (data.avatar) await db.putAvatar(data.avatar)
   if (data.taste) await db.putTaste(data.taste)
+  if (Array.isArray(data.looks) && data.looks.length) {
+    const have = (await get<{ id: string }[]>('looks', vton)) ?? []
+    await set('looks', [...data.looks.filter((l: { id: string }) => !have.some((h) => h.id === l.id)), ...have], vton)
+  }
 }
 
 export function blobToDataUrl(b: Blob): Promise<string> {

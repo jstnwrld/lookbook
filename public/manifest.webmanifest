@@ -1,7 +1,7 @@
 {
-  "name": "Alma – Kleiderschrank",
-  "short_name": "Alma",
-  "start_url": "./#/start",
+  "name": "Lookbook – Meine Looks",
+  "short_name": "Lookbook",
+  "start_url": "./#/looks",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3efe8",

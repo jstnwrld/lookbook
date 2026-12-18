@@ -286,3 +286,30 @@ p { margin: 0; }
 
 /* Ersatz-Knopf, wenn Safari das Teilen-Menü erst nach einem frischen Tipp öffnet */
 .tap-save { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000; box-shadow: 0 8px 30px rgb(0 0 0 / 0.18); }
+
+/* ---------- Meine Looks ---------- */
+.looks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 900px) { .looks-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+.look-tile { padding: 0; border: 0; aspect-ratio: 2 / 3; border-radius: var(--r-m); overflow: hidden; background: #c9d0db; display: block; width: 100%; transition: transform 0.25s var(--ease); }
+.look-tile:active { transform: scale(0.98); }
+.look-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.look-big { border-radius: var(--r-l); overflow: hidden; background: #c9d0db; aspect-ratio: 2 / 3; max-height: 62dvh; margin-inline: auto; }
+.look-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.looks-empty { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.looks-empty img { width: 112px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-m); }
+.abbild-btn { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: 13px; color: var(--ink); min-height: 44px; }
+.abbild-btn img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 6%; }
+.panel.wait { display: grid; gap: 14px; border-color: color-mix(in oklab, var(--accent) 30%, var(--line)); background: color-mix(in oklab, var(--accent-soft) 45%, var(--card)); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: step; }
+.steps > li { display: grid; gap: 8px; padding-left: 38px; position: relative; counter-increment: step; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 13px; font-variation-settings: 'wght' 700; }
+.photo-tile { position: relative; padding: 0; cursor: pointer; border: 1px dashed var(--ink-3); border-radius: var(--r-m); background: var(--paper-2); aspect-ratio: 3 / 4; overflow: hidden; display: grid; place-items: center; color: var(--ink-2); font: inherit; width: 100%; }
+.photo-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-tile:has(img) { border-style: solid; border-color: var(--line); }
+.photo-ph { margin-bottom: 36px; }
+.photo-cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 1px; padding: 8px 10px; text-align: left; font-size: 12px; line-height: 1.3; background: color-mix(in oklab, var(--card) 88%, transparent); }
+.photo-cap b { font-size: 13px; color: var(--ink); }
+
+/* Datei-Feld im Label: unsichtbar, aber nicht display:none (iOS) */
+.file-hide { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+label.btn[aria-disabled] { opacity: .5; pointer-events: none; }

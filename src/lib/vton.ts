@@ -9,7 +9,7 @@ import type { Item } from './types'
 const store = createStore('alma-vton', 'vton')
 
 export interface VtonSettings { consent: boolean; token?: string }
-export interface Look { id: string; imageId: string; itemIds: string[]; createdAt: string }
+export interface Look { id: string; imageId: string; itemIds: string[]; createdAt: string; source?: 'chatgpt' | 'ki'; faceKept?: boolean }
 
 export const PERSON_IMAGE = 'vton-person'
 
@@ -43,7 +43,7 @@ export function plan(items: Item[]): Item[] {
 export class VtonError extends Error {}
 
 /** Bild auf weißen Grund im Format 3:4 setzen (so erwarten es die Modelle) */
-async function onWhite(blob: Blob, w = 768, h = 1024): Promise<Blob> {
+export async function onWhite(blob: Blob, w = 768, h = 1024): Promise<Blob> {
   const bmp = await createImageBitmap(blob)
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const g = c.getContext('2d')!
@@ -157,8 +157,8 @@ export async function tryOnPhoto(items: Item[], onStep: (text: string) => void):
   return { blob: person, used, skipped, note: firstError?.message }
 }
 
-export async function saveLook(blob: Blob, itemIds: string[]): Promise<Look> {
-  const look: Look = { id: uid(), imageId: 'look-' + uid(), itemIds, createdAt: new Date().toISOString() }
+export async function saveLook(blob: Blob, itemIds: string[], extra: Partial<Look> = {}): Promise<Look> {
+  const look: Look = { id: uid(), imageId: 'look-' + uid(), itemIds, createdAt: new Date().toISOString(), ...extra }
   await db.putImage(look.imageId, blob)
   await vtonDb.putLooks([look, ...(await vtonDb.getLooks())])
   return look

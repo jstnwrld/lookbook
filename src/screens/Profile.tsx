@@ -69,7 +69,7 @@ export default function ProfileScreen() {
     <div className="stack" style={{ ['--gap' as any]: '30px' }}>
       <div className="stack" style={{ ['--gap' as any]: '6px' }}>
         <h1 className="h1">Profil</h1>
-        <Field label="Dein Name"><input className="input" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="Wie soll Alma dich nennen?" /></Field>
+        <Field label="Dein Name"><input className="input" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="Wie soll Lookbook dich nennen?" /></Field>
       </div>
 
       <section className="stack" style={{ ['--gap' as any]: '16px' }}>
@@ -117,20 +117,21 @@ export default function ProfileScreen() {
 
       <section className="stack" style={{ ['--gap' as any]: '12px' }}>
         <h2 className="h2">Deine Daten</h2>
-        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} {items.length === 1 ? "Teil" : "Teile"}). Ausnahme: Bei der KI-Anprobe gehen dein Foto und die Kleidungsfotos zum Berechnen an Hugging Face. {persisted === false && 'Tipp: Füge Alma zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
+        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} {items.length === 1 ? "Teil" : "Teile"}). Ausnahmen: Für Looks schickst du selbst Fotos über das Teilen-Menü an ChatGPT. Bei der KI-Anprobe gehen dein Foto und die Kleidungsfotos zum Berechnen an Hugging Face. {persisted === false && 'Tipp: Füge Lookbook zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
         <div className="row wrap">
-          <button className="btn ghost" onClick={async () => { await saveFile(await exportAll(), `alma-sicherung-${isoDate()}.json`) }}><Download size={17} />Sicherung speichern</button>
+          <button className="btn ghost" onClick={async () => { await saveFile(await exportAll(), `lookbook-sicherung-${isoDate()}.json`) }}><Download size={17} />Sicherung speichern</button>
           <input ref={restore} type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { await importAll(f); await load(); say('Sicherung eingespielt') } catch (er: any) { say(er.message) } e.target.value = '' }} />
           <button className="btn ghost" onClick={() => restore.current?.click()}><Upload size={17} />Sicherung laden</button>
         </div>
         {wipe
-          ? <button className="btn danger" onClick={async () => { await db.wipe(); await vtonDb.wipe(); localStorage.removeItem('alma-wearing'); await load(); setWipe(false); say('Alles gelöscht') }}><Trash2 size={17} />Wirklich alles löschen</button>
+          ? <button className="btn danger" onClick={async () => { await db.wipe(); await vtonDb.wipe(); localStorage.removeItem('alma-wearing'); localStorage.removeItem('alma-look-wartet'); await load(); setWipe(false); say('Alles gelöscht') }}><Trash2 size={17} />Wirklich alles löschen</button>
           : <button className="link" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setWipe(true)}>Alle Daten löschen …</button>}
       </section>
 
       <section className="panel flat stack small" style={{ ['--gap' as any]: '8px' }}>
-        <p className="h3">So arbeitet Alma</p>
+        <p className="h3">So arbeitet Lookbook</p>
         <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: RMBG-1.4 (BRIA), ebenfalls auf dem Gerät; als Ausweichweg ein schnelles Verfahren ohne KI. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
+        <p>Looks: Die Bilder erzeugt deine ChatGPT-App. Das Gesicht aus deinem Abbild setzt Lookbook danach auf dem Gerät wieder ein (MediaPipe Face Landmarker, Apache-2.0), damit es in jedem Look gleich bleibt.</p>
         <p>Die 3D-Anprobe ist eine vereinfachte Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation. Die KI-Anprobe auf deinem Foto nutzt IDM-VTON (Oberteile) und OOTDiffusion bzw. Leffa (Hosen, Röcke, Kleider) über Hugging Face – nur mit deiner Zustimmung. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
       </section>
     </div>
@@ -161,7 +162,7 @@ function KiSetup() {
   return (
     <section id="ki-anprobe" className="stack" style={{ ['--gap' as any]: '14px' }}>
       <h2 className="h2">KI-Anprobe auf deinem Foto</h2>
-      <p className="small muted">Wie die neue Anprobe in der Zara-App: Die KI zieht Teile aus deinem Schrank auf ein Foto von dir. Anders als alles andere in Alma läuft das nicht auf dem Handy. Dein Foto und die Kleidungsfotos gehen zum Berechnen an freie KI-Dienste bei Hugging Face (IDM-VTON, OOTDiffusion, Leffa).</p>
+      <p className="small muted">Wie die neue Anprobe in der Zara-App: Die KI zieht Teile aus deinem Schrank auf ein Foto von dir. Anders als alles andere in Lookbook läuft das nicht auf dem Handy. Dein Foto und die Kleidungsfotos gehen zum Berechnen an freie KI-Dienste bei Hugging Face (IDM-VTON, OOTDiffusion, Leffa).</p>
       <label className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <input type="checkbox" checked={st.consent} onChange={(e) => save({ ...st, consent: e.target.checked })} style={{ marginTop: 3, width: 18, height: 18 }} />
         <span className="small">Ich bin einverstanden, dass mein Foto und die Kleidungsfotos dafür an Hugging Face geschickt werden.</span>
