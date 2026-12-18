@@ -130,7 +130,7 @@ export default function ProfileScreen() {
 
       <section className="panel flat stack small" style={{ ['--gap' as any]: '8px' }}>
         <p className="h3">So arbeitet Alma</p>
-        <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: schnelles Verfahren ohne KI, optional KI-Freistellen mit RMBG-1.4 (BRIA), ebenfalls auf dem Gerät. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
+        <p>Erkennung: Marqo FashionSigLIP (Apache-2.0), läuft auf dem Gerät. Freistellen: RMBG-1.4 (BRIA), ebenfalls auf dem Gerät; als Ausweichweg ein schnelles Verfahren ohne KI. Etiketten: Tesseract (Apache-2.0), Barcodes: ZXing (MIT). Proportionen: MediaPipe Pose (Apache-2.0).</p>
         <p>Die 3D-Anprobe ist eine vereinfachte Darstellung (Form, Farbe, Muster aus deinen Fotos), keine Stoffsimulation. Die KI-Anprobe auf deinem Foto nutzt IDM-VTON (Oberteile) und OOTDiffusion bzw. Leffa (Hosen, Röcke, Kleider) über Hugging Face – nur mit deiner Zustimmung. Shop-Import nutzt Microlink und Jina (nur der Link wird übertragen), Wetter Open-Meteo.</p>
       </section>
     </div>

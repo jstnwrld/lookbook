@@ -8,7 +8,7 @@ import { Chip, Field, ItemImage, Sheet, go } from '../ui/kit'
 import { wearOn } from './Closet'
 import type { View } from '../three/AvatarScene'
 import { deleteLook, kindOf, PERSON_IMAGE, saveLook, tryOnPhoto, vtonDb, type Look } from '../lib/vton'
-import { saveFile } from '../lib/share'
+import { canvasBlob, saveFile } from '../lib/share'
 
 const AvatarScene = lazy(() => import('../three/AvatarScene'))
 
@@ -25,7 +25,7 @@ export function Stage({ items, compact }: { items: Item[]; compact?: boolean }) 
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const save = () => {
     const c = canvas.current; if (!c) return
-    c.toBlob((b) => { if (b) void saveFile(b, `alma-outfit-${isoDate()}.png`) }, 'image/png')
+    void saveFile(canvasBlob(c), `alma-outfit-${isoDate()}.png`)
   }
   return (
     <div className="stage" style={compact ? { height: 420 } : undefined}>

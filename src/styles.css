@@ -283,3 +283,6 @@ p { margin: 0; }
 @media (min-width: 900px) { .save-bar { bottom: 16px; } }
 .stage-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 #ki-anprobe { scroll-margin-top: 20px; }
+
+/* Ersatz-Knopf, wenn Safari das Teilen-Menü erst nach einem frischen Tipp öffnet */
+.tap-save { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000; box-shadow: 0 8px 30px rgb(0 0 0 / 0.18); }
