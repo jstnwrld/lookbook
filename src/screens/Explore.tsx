@@ -60,7 +60,7 @@ export default function Explore() {
         </ol>
         <div className="row wrap">
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(bm); say('Code kopiert') } catch { say('Kopieren ging nicht – lange auf das Feld unten tippen') } }}><Copy size={17} />Code kopieren</button>
-          <a className="btn ghost" href={bm} onClick={(e) => { e.preventDefault(); say('Am Computer: diesen Knopf in die Lesezeichenleiste ziehen') }}>Zu Alma</a>
+          <a className="btn ghost" ref={(el) => { el?.setAttribute('href', bm) /* React 19 blockt javascript:-Links im href-Prop */ }} onClick={(e) => { e.preventDefault(); say('Am Computer: diesen Knopf in die Lesezeichenleiste ziehen') }}>Zu Alma</a>
         </div>
         <textarea className="textarea tiny" readOnly value={bm} rows={3} aria-label="Lesezeichen-Code" onFocus={(e) => e.target.select()} />
       </section>

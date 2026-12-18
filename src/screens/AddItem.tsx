@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, Check, Images, Info, Link2, Loader2, PencilLine, ScanBarcode, Sparkles, Wand2 } from 'lucide-react'
-import { CAT } from '../lib/categories'
-import { colorName } from '../lib/color'
+import { CAT, categoryFromName } from '../lib/categories'
+import { colorName as baseColorName } from '../lib/color'
 import { db, uid } from '../lib/db'
-import { applyMask, canvasBlob, colorsOf, loadBitmap, opaqueShare, quickCutout, toCanvas } from '../lib/image'
+import { applyMask, canvasBlob, colorsOf, isMulticolor, loadBitmap, opaqueShare, quickCutout, toCanvas } from '../lib/image'
 import { fetchImage, importProduct, shopName, type ImportedProduct } from '../lib/importer'
 import { blankItem, seasonsFor } from '../lib/newItem'
 import { detectCodes, lookupGtin, ocr, parseLabel, validGtin } from '../lib/scan'
@@ -67,6 +67,10 @@ export default function AddItem() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Bunte Teile heißen „bunt“ statt nach der Mischfarbe der Pixel (sonst wird aus Streifen „Grau“)
+  const multi = useRef(false)
+  const colorName = (h: string) => (multi.current ? 'Bunt' : baseColorName(h))
+
   async function runCut(blob: Blob, how: Cut) {
     const bmp = await loadBitmap(blob)
     const base = toCanvas(bmp, 1024)
@@ -78,22 +82,28 @@ export default function AddItem() {
       if (share > 0.08 && share < 0.97) out = c
       else { how = 'original'; say('Hintergrund war zu unruhig – Originalbild behalten.') }
     } else if (how === 'ki') {
-      setBusy('KI stellt frei (beim ersten Mal wird das Modell geladen) …')
+      setBusy('Hintergrund wird entfernt (beim ersten Mal lädt Alma einmalig ca. 90 MB) …')
       const small = await canvasBlob(toCanvas(bmp, 1024), 'image/jpeg', 0.9)
       const m = await segmentAI(small)
-      out = applyMask(toCanvas(bmp, 1024), m.data, m.width, m.height, m.channels)
+      const masked = applyMask(toCanvas(bmp, 1024), m.data, m.width, m.height, m.channels)
+      const share = opaqueShare(masked)
+      if (share > 0.03) out = masked
+      else { how = 'original'; say('Kein Kleidungsstück gefunden – Originalbild behalten.') }
     }
     const b = await canvasBlob(out, 'image/png')
     setCut(how)
     setCutBlob(b)
     setCutUrl((u) => { if (u) URL.revokeObjectURL(u); return URL.createObjectURL(b) })
     const cols = colorsOf(out).map((c) => c.color)
+    multi.current = isMulticolor(out)
     setPalette(cols)
     return { canvas: out, blob: b, colors: cols }
   }
 
   function applyRecognition(r: Recognition, base: Item, colors: string[], keepCategory = false): Item {
-    const cat = (keepCategory ? base.category : r.category[0].id) as CategoryId
+    // Bei Shop-Importen nennt der Produktname die Kategorie meist eindeutig („Wollmantel“) – das schlägt die Bilderkennung
+    const hint = base.shopUrl ? categoryFromName(base.name) : null
+    const cat = (keepCategory ? base.category : hint ?? r.category[0].id) as CategoryId
     const c = CAT[cat]
     const styles = r.style.filter((s, i) => i === 0 || s.p > 0.18).slice(0, 2).map((s) => s.id as StyleTag)
     const mat = r.material[0]
@@ -104,8 +114,8 @@ export default function AddItem() {
       formality: Math.min(5, Math.max(1, c.formality + (styles.includes('elegant') || styles.includes('business') ? 1 : 0) - (styles.includes('sportlich') ? 1 : 0))),
       warmth: c.warmth, seasons: base.seasons.length && keepCategory ? base.seasons : seasonsFor(cat, c.warmth),
       fit: (r.fit[0].p > 0.6 ? r.fit[0].id : 'normal') as Item['fit'],
-      length: (r.length[0].p > 0.7 ? r.length[0].id : DEFAULT_LENGTH[cat] ?? 'mittel') as Item['length'],
-      name: base.name || `${c.label} in ${colorName(color)}`,
+      length: (r.length[0].p > 0.7 && !(hint && hint !== r.category[0].id) ? r.length[0].id : DEFAULT_LENGTH[cat] ?? 'mittel') as Item['length'],
+      name: base.name || (multi.current ? `${c.label}, bunt` : `${c.label} in ${colorName(color)}`),
       aiGuess: { category: r.category[0].p, source: 'Marqo FashionSigLIP (auf dem Gerät)' },
     }
   }
@@ -113,7 +123,11 @@ export default function AddItem() {
   async function analyse(blob: Blob, base: Item, keepCategory = false) {
     setError(null); setReady(false); setRecog(null)
     try {
-      const { blob: cb, colors } = await runCut(blob, 'schnell')
+      // Standard ist das KI-Freistellen (RMBG): das schnelle Verfahren schneidet helle Kleidung auf
+      // hellem Hintergrund weg. Klappt die KI nicht (altes Gerät, kein Netz beim ersten Laden), Rückfall.
+      let cutRes
+      try { cutRes = await runCut(blob, 'ki') } catch { cutRes = await runCut(blob, 'schnell') }
+      const { blob: cb, colors } = cutRes
       setBusy('Kleidungsstück wird erkannt …')
       let next = { ...base, color: colors[0] ?? base.color, colorName: colorName(colors[0] ?? base.color) }
       try {
@@ -144,7 +158,7 @@ export default function AddItem() {
       const bmp = await loadBitmap(f)
       const codes = await detectCodes(bmp).catch(() => [])
       for (const c of codes) {
-        notes.push(`${c.format.toUpperCase()}: ${c.value}`)
+        notes.push(`${c.format === "qr_code" ? "QR-Code" : "Barcode"}: ${c.value}`)
         if (/^https?:\/\//.test(c.value)) next.shopUrl = c.value
         if (validGtin(c.value)) {
           next.ean = c.value
@@ -301,8 +315,8 @@ export default function AddItem() {
               <div className="preview-cut"><img src={cutUrl} alt="Freigestelltes Kleidungsstück" /></div>
               <div className="row wrap" style={{ justifyContent: 'center' }}>
                 <div className="seg" role="group" aria-label="Freistellen">
+                  <button aria-pressed={cut === 'ki'} onClick={() => switchCut('ki')}><Wand2 size={13} style={{ verticalAlign: -2 }} /> KI genau</button>
                   <button aria-pressed={cut === 'schnell'} onClick={() => switchCut('schnell')}>Schnell</button>
-                  {<button aria-pressed={cut === 'ki'} onClick={() => switchCut('ki')}><Wand2 size={13} style={{ verticalAlign: -2 }} /> KI genau</button>}
                   <button aria-pressed={cut === 'original'} onClick={() => switchCut('original')}>Original</button>
                 </div>
               </div>

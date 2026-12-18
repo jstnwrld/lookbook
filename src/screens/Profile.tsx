@@ -11,6 +11,7 @@ import type { Avatar, BodyShape, StyleTag } from '../lib/types'
 import { geocode } from '../lib/weather'
 import { Chip, Field } from '../ui/kit'
 import { Stage } from './TryOn'
+import { saveFile } from '../lib/share'
 
 const SKIN = ['#f6d7c3', '#eec1a2', '#d9a98a', '#c68a65', '#a86b48', '#8a5236', '#6b3d27', '#4a2a1c']
 const HAIR = ['#121010', '#3b2a20', '#6b4a2f', '#9a6b3f', '#c9a06a', '#e6cf9b', '#8e3b26', '#b9b4ae']
@@ -116,9 +117,9 @@ export default function ProfileScreen() {
 
       <section className="stack" style={{ ['--gap' as any]: '12px' }}>
         <h2 className="h2">Deine Daten</h2>
-        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} Teile). Ausnahme: Bei der KI-Anprobe gehen dein Foto und die Kleidungsfotos zum Berechnen an Hugging Face. {persisted === false && 'Tipp: Füge Alma zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
+        <p className="small muted">Alles liegt nur auf diesem Gerät ({items.length} {items.length === 1 ? "Teil" : "Teile"}). Ausnahme: Bei der KI-Anprobe gehen dein Foto und die Kleidungsfotos zum Berechnen an Hugging Face. {persisted === false && 'Tipp: Füge Alma zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann bleibt alles sicher gespeichert. '}Mach ab und zu eine Sicherung.</p>
         <div className="row wrap">
-          <button className="btn ghost" onClick={async () => { const b = await exportAll(); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = `alma-sicherung-${isoDate()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000) }}><Download size={17} />Sicherung speichern</button>
+          <button className="btn ghost" onClick={async () => { await saveFile(await exportAll(), `alma-sicherung-${isoDate()}.json`) }}><Download size={17} />Sicherung speichern</button>
           <input ref={restore} type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { await importAll(f); await load(); say('Sicherung eingespielt') } catch (er: any) { say(er.message) } e.target.value = '' }} />
           <button className="btn ghost" onClick={() => restore.current?.click()}><Upload size={17} />Sicherung laden</button>
         </div>

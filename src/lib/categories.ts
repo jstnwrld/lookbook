@@ -97,3 +97,18 @@ export function currentSeason(d = new Date()): Season {
   if (m >= 9 && m <= 11) return 'herbst'
   return 'winter'
 }
+
+/** Kategorie aus dem Produktnamen eines Shops (z. B. „Wollmantel mit Gürtel“ → Mantel). Nur eindeutige Wörter. */
+const NAME_HINTS: [RegExp, CategoryId][] = [
+  [/mantel|trenchcoat|\bcoat\b/i, 'mantel'], [/jacke|blazer|jacket|parka|weste/i, 'jacke'],
+  [/kleid|dress/i, 'kleid'], [/jeans/i, 'jeans'], [/rock\b|skirt/i, 'rock'], [/shorts|bermuda/i, 'shorts'],
+  [/hose|trousers|pants|chino|culotte/i, 'stoffhose'], [/hoodie|kapuzen/i, 'hoodie'],
+  [/pullover|strick|sweater|cardigan/i, 'pullover'], [/bluse|blouse/i, 'bluse'], [/t-shirt|tee\b/i, 'tshirt'], [/hemd|\bshirt\b/i, 'hemd'],
+  [/sneaker|turnschuh/i, 'sneaker'],
+  [/stiefel|boots?\b|pumps|sandale|loafer|schuh|ballerina|mules/i, 'schuhe'], [/tasche|bag\b|shopper|clutch/i, 'tasche'],
+]
+export function categoryFromName(name?: string): CategoryId | null {
+  if (!name) return null
+  for (const [re, id] of NAME_HINTS) if (re.test(name)) return id
+  return null
+}

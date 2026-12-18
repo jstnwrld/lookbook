@@ -121,14 +121,17 @@ function comboScore(items: Item[], req: StyleRequest, taste: Taste) {
 
 function reasonFor(items: Item[], req: StyleRequest, t: ReturnType<typeof target>) {
   const parts: string[] = []
-  const fams = Array.from(new Set(items.map((i) => family(i.color))))
+  // Bunte Teile haben keine echte Hauptfarbe (die gemessene ist eine Mischfarbe) – sie sind selbst der Blickfang
+  const bunt = items.filter((i) => i.colorName === 'Bunt')
+  const fams = Array.from(new Set(items.filter((i) => i.colorName !== 'Bunt').map((i) => family(i.color))))
   const neutrals = fams.filter((f) => NEUTRALS.includes(f as any))
   const accents = fams.filter((f) => !NEUTRALS.includes(f as any))
-  if (accents.length === 0) parts.push(`Ruhige Basis aus ${neutrals.map((f) => FAMILY_LABEL[f]).join(', ')}, wirkt aufgeräumt und hochwertig`)
+  if (bunt.length) parts.push(`${CAT[bunt[0].category].label} in vielen Farben ist der Blickfang${fams.length ? `, ${fams.map((f) => FAMILY_LABEL[f]).join(' und ')} ${fams.length > 1 ? 'halten' : 'hält'} es ruhig` : ''}`)
+  else if (accents.length === 0) parts.push(`Ruhige Basis aus ${neutrals.map((f) => FAMILY_LABEL[f]).join(', ')}, wirkt aufgeräumt und hochwertig`)
   else if (accents.length === 1) parts.push(`${FAMILY_LABEL[accents[0]]} setzt den einen Akzent, ${neutrals.length ? neutrals.map((f) => FAMILY_LABEL[f]).join(' und ') + (neutrals.length > 1 ? ' halten' : ' hält') : 'der Rest hält'} ihn ruhig`)
   else parts.push(`${accents.map((f) => FAMILY_LABEL[f]).join(' und ')} spielen zusammen, die Neutraltöne gleichen aus`)
-  const pat = items.find((i) => i.pattern !== 'uni' && i.pattern !== 'denim')
-  if (pat) parts.push(`das Muster am ${CAT[pat.category].label} bleibt der einzige Blickfang`)
+  const pat = items.find((i) => i.pattern !== 'uni' && i.pattern !== 'denim' && i.colorName !== 'Bunt')
+  if (pat && !bunt.length) parts.push(`das Muster am ${CAT[pat.category].label} bleibt der einzige Blickfang`)
   if (req.temp != null) {
     const outer = items.find((i) => CAT[i.category].slot === 'outer')
     parts.push(outer ? `bei ${Math.round(req.temp)} °C hält ${outer.name || CAT[outer.category].label} warm` : `passt zu ${Math.round(req.temp)} °C ohne Jacke`)

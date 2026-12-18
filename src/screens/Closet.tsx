@@ -28,12 +28,17 @@ export function wearOn(items: Item[], wearing: string[], it: Item) {
   return [...rest, it.id]
 }
 
+/** Bunte Teile (mehrfarbig erkannt) bilden eine eigene Filterfarbe statt ihrer Mischfarbe */
+type Fam = ColorFamily | 'bunt'
+const famOf = (i: Item): Fam => (i.colorName === 'Bunt' ? 'bunt' : family(i.color))
+const BUNT_DOT = 'conic-gradient(#d9534f, #f0ad4e, #5cb85c, #5bc0de, #8e6bbf, #d9534f)'
+
 export default function Closet({ id }: { id?: string }) {
   const { items, saveItem } = useStore()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<CategoryId | 'alle'>('alle')
   const [own, setOwn] = useState<'alle' | 'habe' | 'wunsch'>('habe')
-  const [colors, setColors] = useState<ColorFamily[]>([])
+  const [colors, setColors] = useState<Fam[]>([])
   const [season, setSeason] = useState<Season | null>(null)
   const [style, setStyle] = useState<StyleTag | null>(null)
   const [brand, setBrand] = useState('')
@@ -42,13 +47,13 @@ export default function Closet({ id }: { id?: string }) {
   const [filters, setFilters] = useState(false)
 
   const brands = useMemo(() => Array.from(new Set(items.map((i) => i.brand).filter(Boolean))).sort(), [items])
-  const presentFams = useMemo(() => Array.from(new Set(items.map((i) => family(i.color)))), [items])
+  const presentFams = useMemo(() => Array.from(new Set(items.map(famOf))), [items])
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
     let r = items.filter((i) =>
       (own === 'alle' || (own === 'habe' ? i.owned : !i.owned)) &&
       (cat === 'alle' || i.category === cat) &&
-      (!colors.length || colors.includes(family(i.color))) &&
+      (!colors.length || colors.includes(famOf(i))) &&
       (!season || i.seasons.includes(season) || i.seasons.length === 0) &&
       (!style || i.styles.includes(style)) &&
       (!brand || i.brand === brand) && (!onlyFav || i.favorite) &&
@@ -103,8 +108,8 @@ export default function Closet({ id }: { id?: string }) {
         <Sheet title="Filter" onClose={() => setFilters(false)}>
           <div className="stack" style={{ ['--gap' as any]: '20px' }}>
             <div className="field"><span>Farbe</span>
-              <div className="chips wrap">{(presentFams.length ? presentFams : (Object.keys(FAMILY_LABEL) as ColorFamily[])).map((f) => (
-                <Chip key={f} dot={FAM_HEX[f]} on={colors.includes(f)} onClick={() => setColors(colors.includes(f) ? colors.filter((x) => x !== f) : [...colors, f])}>{FAMILY_LABEL[f]}</Chip>))}
+              <div className="chips wrap">{(presentFams.length ? presentFams : (Object.keys(FAMILY_LABEL) as Fam[])).map((f) => (
+                <Chip key={f} dot={f === 'bunt' ? BUNT_DOT : FAM_HEX[f]} on={colors.includes(f)} onClick={() => setColors(colors.includes(f) ? colors.filter((x) => x !== f) : [...colors, f])}>{f === 'bunt' ? 'Bunt' : FAMILY_LABEL[f]}</Chip>))}
               </div>
             </div>
             <div className="field"><span>Jahreszeit</span><div className="chips wrap">{SEASONS.map((s) => <Chip key={s.id} on={season === s.id} onClick={() => setSeason(season === s.id ? null : s.id)}>{s.label}</Chip>)}</div></div>
@@ -114,7 +119,7 @@ export default function Closet({ id }: { id?: string }) {
               <div className="chips wrap">{([['neu', 'Zuletzt hinzugefügt'], ['oft', 'Oft getragen'], ['selten', 'Selten getragen'], ['kauf', 'Kaufdatum'], ['name', 'Name']] as [Sort, string][]).map(([k, l]) => <Chip key={k} on={sort === k} onClick={() => setSort(k)}>{l}</Chip>)}</div>
             </div>
             <Chip on={onlyFav} onClick={() => setOnlyFav(!onlyFav)}><Heart size={14} />Nur Favoriten</Chip>
-            <button className="btn block" onClick={() => setFilters(false)}>{list.length} Teile anzeigen</button>
+            <button className="btn block" onClick={() => setFilters(false)}>{list.length} {list.length === 1 ? "Teil" : "Teile"} anzeigen</button>
           </div>
         </Sheet>
       )}

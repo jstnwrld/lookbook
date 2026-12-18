@@ -106,3 +106,22 @@ export function opaqueShare(c: HTMLCanvasElement) {
   let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 128) n++
   return n / (d.length / 16)
 }
+
+/** Mehrfarbig (Streifen, Blumen, Patchwork)? Dann liefert der Mittelwert der Farben nur ein falsches Grau. */
+export function isMulticolor(c: HTMLCanvasElement) {
+  const d = c.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, c.width, c.height).data
+  const bins = new Array(6).fill(0)
+  let all = 0, sat = 0
+  for (let i = 0; i < d.length; i += 4 * 7) {
+    if (d[i + 3] < 200) continue
+    all++
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
+    if (mx - mn < 0.15 || l < 0.12 || l > 0.92) continue
+    sat++
+    let h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4
+    bins[Math.floor(h) % 6]++
+  }
+  if (!all || sat / all < 0.3) return false
+  return bins.filter((n) => n / sat > 0.12).length >= 3
+}

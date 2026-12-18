@@ -16,7 +16,7 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 
 | Bereich | Was es kann |
 |---|---|
-| Schrank | Teile per Foto oder aus der Galerie hinzufügen. Den Hintergrund entfernen (schnell oder „KI genau“). Kategorie, Muster, Stil und Material werden auf dem Gerät erkannt, die Farben kommen aus dem Bild. Etikett-Scan: Barcode/QR (EAN) und Texterkennung für Material-Anteil, Größe und Pflege. Außerdem Shop-Link, Screenshot oder Eingabe von Hand. Filter nach Farbe, Saison, Stil und Marke, Sortierung, Favoriten, „Passt gut dazu“, Kosten pro Tragen |
+| Schrank | Teile per Foto oder aus der Galerie hinzufügen. Der Hintergrund wird standardmäßig mit „KI genau“ entfernt („Schnell“ und „Original“ stehen zur Wahl). Mehrfarbige Teile heißen „bunt“ und haben im Filter eine eigene Farbe. Kategorie, Muster, Stil und Material werden auf dem Gerät erkannt, die Farben kommen aus dem Bild. Etikett-Scan: Barcode/QR (EAN) und Texterkennung für Material-Anteil, Größe und Pflege. Außerdem Shop-Link, Screenshot oder Eingabe von Hand. Filter nach Farbe, Saison, Stil und Marke, Sortierung, Favoriten, „Passt gut dazu“, Kosten pro Tragen |
 | Avatar | Der Körper entsteht aus Profilkurven: Größe, Schultern, Brust, Taille, Hüfte, Beinlänge, Statur, fünf Körperformen, Haut, Frisur, Haar- und Augenfarbe. Die Proportionen lassen sich optional aus einem Ganzkörperfoto schätzen (MediaPipe Pose, auf dem Gerät) |
 | Anprobe 3D | Teile nach Kategorie anziehen, Ansicht von vorne, seitlich oder hinten, drehen, als PNG speichern, Outfit merken, „Heute tragen“ |
 | Anprobe Foto (KI) | Wie Zaras neue Try-On-Funktion: Die KI zieht die gewählten Teile auf ein Ganzkörperfoto der Person. Oberteile und Jacken laufen über IDM-VTON, Hosen, Röcke und Kleider über OOTDiffusion, ersatzweise Leffa (alles freie Hugging-Face-Spaces). Mehrere Teile werden nacheinander angezogen. Ergebnisse landen im Verlauf und lassen sich speichern oder löschen |
@@ -43,7 +43,9 @@ Die Daten liegen nur auf diesem Gerät. Unter **Profil → Deine Daten** kannst 
 - Vite 8, React 19, TypeScript, zustand, idb-keyval. Statische PWA mit Hash-Routing und Service Worker.
 - 3D: three.js, @react-three/fiber und drei. Der Körper wird prozedural erzeugt (LatheGeometry). Kleidung liegt als Schale mit etwas Abstand über dem Körper, Muster kommen als gekachelte Textur aus dem Foto.
 - Erkennung: `@huggingface/transformers` in einem Web Worker mit **Marqo FashionSigLIP** (Apache-2.0). Geladen wird nur das Bildmodell (q4, ca. 61 MB, einmalig, danach aus dem Cache). Die Text-Embeddings der Labels sind vorberechnet (`src/lib/embeds.json`, erzeugt mit `scripts/build-embeds.mjs`).
-- Freistellen: eigenes Flood-Fill-Verfahren (schnell, ohne Download). Optional **RMBG-1.4** von BRIA (für private Nutzung frei) auf dem Gerät: mit WebGPU unter 1 s, sonst etwa 9 s. BiRefNet lite brach in transformers.js 3.8.1 ab.
+- Freistellen: standardmäßig **RMBG-1.4** von BRIA (für private Nutzung frei) auf dem Gerät: WebGPU mit fp16 (88 MB, ca. 1–2 s), sonst WASM mit q8 (44 MB, ca. 9 s). Lädt beim ersten Mal einmalig. Klappt das nicht, greift das eigene Flood-Fill-Verfahren (schnell, ohne Download). BiRefNet lite brach in transformers.js 3.8.1 ab.
+- Speichern von Bildern und Sicherungen: am iPhone über das Teilen-Menü (Bilder sichern / In Dateien), am Computer als Download.
+- Shop-Import: Heißt das Produkt eindeutig (etwa „Wollmantel“), gilt diese Kategorie vor der Bilderkennung.
 - Etikett: **ZXing** über `barcode-detector` (MIT) und **Tesseract.js** (Apache-2.0) für Deutsch und Englisch.
 - Proportionen: **MediaPipe Pose Landmarker** (Apache-2.0).
 - KI-Anprobe: `@gradio/client` (Apache-2.0) ruft die Hugging-Face-Spaces `yisol/IDM-VTON`, `levihsu/OOTDiffusion` und `franciszzj/Leffa` auf.

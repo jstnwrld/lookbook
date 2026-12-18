@@ -56,11 +56,12 @@ self.onmessage = async (ev: MessageEvent) => {
       } })
     } else if (kind === 'segment') {
       if (!seg) {
-        const gpu = !!(self.navigator as any).gpu
-        seg = await pipeline('image-segmentation', RMBG, {
-          device: gpu ? 'webgpu' : 'wasm', dtype: gpu ? 'fp32' : 'q8',
-          progress_callback: progress('KI-Freistellen'),
+        const gpu = !!(await (self.navigator as any).gpu?.requestAdapter?.().catch(() => null))
+        const load = (device: string, dtype: string) => pipeline('image-segmentation', RMBG, {
+          device, dtype, progress_callback: progress('KI-Freistellen'),
         } as any)
+        // WebGPU mit fp16 (88 MB, ca. 1–2 s), sonst WASM mit q8 (44 MB, ca. 9 s)
+        seg = gpu ? await load('webgpu', 'fp16').catch(() => load('wasm', 'q8')) : await load('wasm', 'q8')
       }
       const img = await RawImage.fromBlob(blob)
       const res = await seg(img)

@@ -8,6 +8,7 @@ import { Chip, Field, ItemImage, Sheet, go } from '../ui/kit'
 import { wearOn } from './Closet'
 import type { View } from '../three/AvatarScene'
 import { deleteLook, kindOf, PERSON_IMAGE, saveLook, tryOnPhoto, vtonDb, type Look } from '../lib/vton'
+import { saveFile } from '../lib/share'
 
 const AvatarScene = lazy(() => import('../three/AvatarScene'))
 
@@ -24,8 +25,7 @@ export function Stage({ items, compact }: { items: Item[]; compact?: boolean }) 
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const save = () => {
     const c = canvas.current; if (!c) return
-    const a = document.createElement('a')
-    a.href = c.toDataURL('image/png'); a.download = `alma-outfit-${isoDate()}.png`; a.click()
+    c.toBlob((b) => { if (b) void saveFile(b, `alma-outfit-${isoDate()}.png`) }, 'image/png')
   }
   return (
     <div className="stage" style={compact ? { height: 420 } : undefined}>
@@ -173,8 +173,7 @@ function PhotoTryOn({ items }: { items: Item[] }) {
   }
   async function download(l: Look) {
     const b = await db.getImage(l.imageId); if (!b) return
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `alma-ki-anprobe-${l.createdAt.slice(0, 10)}.png`; a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+    await saveFile(b, `alma-ki-anprobe-${l.createdAt.slice(0, 10)}.${b.type.includes('jpeg') ? 'jpg' : 'png'}`)
   }
 
   if (!ready) return <div className="stage" />

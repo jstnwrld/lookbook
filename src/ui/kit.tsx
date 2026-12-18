@@ -43,7 +43,7 @@ export function Sheet({ title, onClose, children, actions }: { title: ReactNode;
 /* ---------- Bilder ---------- */
 export function ItemImage({ item, size = 28 }: { item: Item; size?: number }) {
   const url = useImage(item.imageId)
-  if (url) return <img src={url} alt={item.name} loading="lazy" decoding="async" />
+  if (url) return <img src={url} alt={item.name} decoding="async" />
   return (
     <div className="ph" style={{ background: `color-mix(in oklab, ${item.color} 22%, var(--paper-2))` }}>
       <Shirt size={size} strokeWidth={1.4} color={item.color} aria-hidden />
