@@ -100,12 +100,13 @@ export function currentSeason(d = new Date()): Season {
 
 /** Kategorie aus dem Produktnamen eines Shops (z. B. „Wollmantel mit Gürtel“ → Mantel). Nur eindeutige Wörter. */
 const NAME_HINTS: [RegExp, CategoryId][] = [
-  [/mantel|trenchcoat|\bcoat\b/i, 'mantel'], [/jacke|blazer|jacket|parka|weste/i, 'jacke'],
-  [/kleid|dress/i, 'kleid'], [/jeans/i, 'jeans'], [/rock\b|skirt/i, 'rock'], [/shorts|bermuda/i, 'shorts'],
+  [/kleid|dress/i, 'kleid'], [/mantel|trenchcoat|\bcoat\b/i, 'mantel'],
+  [/stiefel|boots?\b|pumps|sandale|loafer|schuh|ballerina|mules/i, 'schuhe'], [/sneaker|turnschuh/i, 'sneaker'],
+  [/jacke|blazer|jacket|parka|^weste|\bweste\b/i, 'jacke'],
+  [/rock\b|skirt/i, 'rock'], [/shorts|bermuda/i, 'shorts'], [/jeans/i, 'jeans'],
   [/hose|trousers|pants|chino|culotte/i, 'stoffhose'], [/hoodie|kapuzen/i, 'hoodie'],
-  [/pullover|strick|sweater|cardigan/i, 'pullover'], [/bluse|blouse/i, 'bluse'], [/t-shirt|tee\b/i, 'tshirt'], [/hemd|\bshirt\b/i, 'hemd'],
-  [/sneaker|turnschuh/i, 'sneaker'],
-  [/stiefel|boots?\b|pumps|sandale|loafer|schuh|ballerina|mules/i, 'schuhe'], [/tasche|bag\b|shopper|clutch/i, 'tasche'],
+  [/pullover|strick|sweater|sweatshirt|cardigan/i, 'pullover'], [/bluse|blouse/i, 'bluse'], [/t-shirt|tee\b/i, 'tshirt'], [/hemd|\bshirt\b/i, 'hemd'],
+  [/tasche|bag\b|shopper|clutch/i, 'tasche'],
 ]
 export function categoryFromName(name?: string): CategoryId | null {
   if (!name) return null
