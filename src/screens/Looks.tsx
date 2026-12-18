@@ -36,18 +36,40 @@ function PhotoTile({ id, v, set, label, hint, onImage }: { id: string; v: number
   )
 }
 
+/** Bild aus einem Einfüge-Ereignis (lange drücken → „Einsetzen“). Liefert anders als clipboard.read auch JPEG. */
+async function imageFromPaste(e: React.ClipboardEvent<HTMLDivElement>): Promise<Blob | null> {
+  for (const it of Array.from(e.clipboardData?.items ?? [])) {
+    if (it.kind === 'file' && it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) { e.preventDefault(); return f } }
+  }
+  // Manche Quellen fügen nur ein <img> ein: kurz warten und dessen Quelle laden
+  const box = e.currentTarget
+  await new Promise((r) => setTimeout(r, 50))
+  const src = box.querySelector('img')?.getAttribute('src')
+  box.innerHTML = ''
+  if (!src) return null
+  try { return await (await fetch(src)).blob() } catch { return null }
+}
+
 /** Bild wählen: aus Fotos/Dateien oder aus der Zwischenablage */
 function PickImage({ onImage, label = 'Aus Fotos', busy }: { onImage: (b: Blob) => void; label?: string; busy?: boolean }) {
   const { say } = useStore()
-  const canPaste = !!(navigator.clipboard as any)?.read
+  const canRead = !!(navigator.clipboard as any)?.read
+  const [field, setField] = useState(!canRead)
   return (
-    <div className="grid2">
-      <label className="btn" aria-disabled={busy || undefined}><ImagePlus size={17} />{label}<FileInput onFile={onImage} disabled={busy} /></label>
-      {canPaste && (
+    <div className="stack" style={{ ['--gap' as any]: '10px' }}>
+      <div className="grid2">
+        <label className="btn" aria-disabled={busy || undefined}><ImagePlus size={17} />{label}<FileInput onFile={onImage} disabled={busy} /></label>
         <button className="btn ghost" disabled={busy} onClick={async () => {
-          try { const b = await pasteImage(); if (b) onImage(b); else say('In der Zwischenablage ist kein Bild. In ChatGPT das Bild gedrückt halten und „Kopieren“ wählen.') }
-          catch { say('Einfügen wurde nicht erlaubt. Wähle das Bild über „Aus Fotos“.') }
+          if (!canRead) { setField(true); return }
+          try { const b = await pasteImage(); if (b) { setField(false); onImage(b) } else setField(true) }
+          catch { setField(true) }
         }}><ClipboardPaste size={17} />Einfügen</button>
+      </div>
+      {field && !busy && (
+        <div className="paste-zone" ref={(el) => { if (el && document.activeElement !== el) el.focus({ preventScroll: true }) }} contentEditable suppressContentEditableWarning role="textbox" aria-label="Bild hier einsetzen" inputMode="none"
+          onPaste={async (e) => { const b = await imageFromPaste(e); if (b) { setField(false); onImage(b) } else say('Das war kein Bild. In ChatGPT das Bild gedrückt halten und „Kopieren“ wählen.') }}
+          onInput={(e) => { if (!e.currentTarget.querySelector('img')) e.currentTarget.textContent = '' }}>
+        </div>
       )}
     </div>
   )

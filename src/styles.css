@@ -313,3 +313,9 @@ p { margin: 0; }
 /* Datei-Feld im Label: unsichtbar, aber nicht display:none (iOS) */
 .file-hide { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 label.btn[aria-disabled] { opacity: .5; pointer-events: none; }
+
+/* Einfüge-Feld: lange drücken → „Einsetzen“ (iOS liefert so auch JPEG) */
+.paste-zone { min-height: 64px; border: 1px dashed var(--ink-3); border-radius: var(--r-m); background: var(--paper-2); padding: 12px 14px; color: var(--ink-2); font: inherit; font-size: 16px; outline: none; -webkit-user-select: text; user-select: text; overflow: hidden; max-height: 64px; caret-color: transparent; }
+.paste-zone:empty::before { content: 'Kein Bild gefunden. Hier tippen und „Einsetzen“ wählen'; pointer-events: none; }
+.paste-zone:focus { border-style: solid; border-color: var(--ink-2); }
+.paste-zone img { display: none; }
