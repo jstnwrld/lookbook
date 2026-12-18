@@ -3,6 +3,7 @@ import { CalendarDays, Compass, Home, Images, Shirt, Sparkles, User, PersonStand
 import { useStore } from './lib/store'
 import { askPersist } from './lib/db'
 import { useRoute } from './ui/kit'
+import Guard from './ui/Guard'
 import HomeScreen from './screens/Home'
 import Closet from './screens/Closet'
 import AddItem from './screens/AddItem'
@@ -78,7 +79,7 @@ export default function App() {
             ))}
           </div>
         </header>
-        {screen}
+        <Guard key={root}>{screen}</Guard>
       </main>
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

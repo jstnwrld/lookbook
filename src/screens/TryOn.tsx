@@ -1,3 +1,4 @@
+import Guard from '../ui/Guard'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark, CalendarCheck, Download, Eye, EyeOff, Info, RotateCw, Shirt, Sparkles, Trash2, X } from 'lucide-react'
 import { CAT } from '../lib/categories'
@@ -29,10 +30,12 @@ export function Stage({ items, compact }: { items: Item[]; compact?: boolean }) 
   }
   return (
     <div className="stage" style={compact ? { height: 420 } : undefined}>
+<Guard small label="Die 3D-Ansicht konnte nicht geladen werden.">
       <Suspense fallback={<div style={{ display: 'grid', placeItems: 'center', height: '100%' }} className="muted small">3D wird geladen …</div>}>
         <AvatarScene avatar={avatar} items={items} view={view} spin={spin} onReady={(c) => (canvas.current = c)} onFrame={() => setDrawn(true)} compact={compact} />
       </Suspense>
       {!drawn && <div className="stage-loading muted small" aria-live="polite">3D wird geladen …</div>}
+      </Guard>
       <div className="stage-tools">
         <button className={'icon-btn' + (spin ? ' on' : '')} onClick={() => setSpin(!spin)} aria-label="Drehen" aria-pressed={spin}><RotateCw size={18} /></button>
         {!compact && <button className="icon-btn" onClick={save} aria-label="Bild speichern"><Download size={18} /></button>}
